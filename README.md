@@ -1,23 +1,23 @@
 # Esercizio Docker – Meteofinder
 
 Sito web con server Node.js (Express) e pagine HTML: home, login, registrazione, about e una pagina meteo che interroga l'API di [OpenWeatherMap](https://openweathermap.org/).
-Il server viene impacchettato in un'immagine Docker e avviato in un container, come nella parte 2 della dispensa su Docker.
+Solo il server viene impacchettato in un'immagine Docker e avviato in un container, come nella parte 2 della dispensa su Docker.
 
 ## Struttura
 
 ```
 esercizio 4/
-├── frontend/public/      pagine HTML, CSS e JS (originale, usato da "node" in locale)
+├── frontend/public/      pagine HTML, CSS e JS
 └── backend/
     ├── src/server.js     server Express sulla porta 3000
-    ├── frontend/public/  copia del frontend, inclusa nell'immagine Docker
-    ├── dockerfile        istruzioni per costruire l'immagine
+    ├── dockerfile        istruzioni per costruire l'immagine del server
     ├── .dockerignore     file esclusi dall'immagine (node_modules, .env)
     └── package.json
 ```
 
-La build Docker vede solo i file dentro `backend/`, per questo il frontend è copiato anche lì.
-Se modifichi una pagina in `frontend/`, ricopiala in `backend/frontend/` prima di rifare la build.
+L'immagine contiene solo il backend. Il server cerca le pagine in `../../frontend/public`,
+che nel container non esiste: dentro Docker le pagine HTML danno errore, mentre la richiesta
+`POST /weather` funziona. Con `node` in locale le pagine funzionano.
 
 ## Pagine
 
@@ -64,7 +64,7 @@ docker build -t meteofinder:1.0 .
 docker run -d -p 3000:3000 --env-file .env meteofinder:1.0
 ```
 
-Poi apri http://localhost:3000
+Per provarlo: `curl -X POST -d "city=Cesena" http://localhost:3000/weather` (le pagine HTML danno errore, vedi sopra).
 
 Comandi utili:
 
@@ -88,7 +88,6 @@ WORKDIR /backend             # cartella di lavoro nel container
 COPY package*.json ./        # copia package.json e package-lock.json
 RUN npm install              # installa le dipendenze
 COPY . .                     # copia il resto dell'applicazione
-COPY frontend /frontend      # server.js cerca le pagine in ../../frontend/public
 EXPOSE 3000                  # porta su cui ascolta il server
 CMD ["node", "src/server.js"]
 ```
@@ -96,4 +95,3 @@ CMD ["node", "src/server.js"]
 Differenze dalla dispensa:
 - `node:24` invece di `node:17`, perché Express 5 richiede Node 18 o superiore.
 - `src/server.js` invece di `server.js`, perché il server sta nella cartella `src`.
-- la riga `COPY frontend /frontend`, perché il server serve anche le pagine HTML.

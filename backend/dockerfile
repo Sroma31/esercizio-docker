@@ -13,9 +13,6 @@ RUN npm install
 # Copia il resto dell'applicazione
 COPY . .
 
-# server.js cerca le pagine in ../../frontend/public, cioè /frontend nel container
-COPY frontend /frontend
-
 # Espone la porta su cui il server Node.js sarà in ascolto
 EXPOSE 3000
 
