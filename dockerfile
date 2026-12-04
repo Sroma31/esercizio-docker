@@ -2,13 +2,17 @@
 FROM node:24
 
 # Imposta la directory di lavoro nel container
-WORKDIR /backend
+WORKDIR /app
 
 # Copia i file package.json e package-lock.json
-COPY package*.json ./
+COPY backend/package*.json ./backend/
+
+WORKDIR /app/backend
 
 # Installa le dipendenze
 RUN npm install
+
+WORKDIR /app
 
 # Copia il resto dell'applicazione
 COPY . .
@@ -17,4 +21,5 @@ COPY . .
 EXPOSE 3000
 
 # Comando per avviare l'applicazione
-CMD ["node", "src/server.js"]
+CMD ["node", "backend/src/server.js"]
+
